@@ -1,0 +1,45 @@
+---
+# ============================================================================
+# Git Deployment for IBM i
+# ============================================================================
+
+- name: Generate release timestamp
+  set_fact:
+    release_timestamp: "{{ ansible_date_time.epoch }}"
+    release_path: "{{ app_home }}/releases/{{ ansible_date_time.epoch }}"
+
+- name: Clone repository
+  git:
+    repo: "{{ app_repo }}"
+    dest: "{{ release_path }}"
+    version: "{{ app_branch }}"
+    force: yes
+    depth: 1
+  environment:
+    PATH: "{{ pase_bin }}:{{ ansible_env.PATH }}"
+    GIT_SSL_NO_VERIFY: "true"
+
+- name: Create symlink to current release
+  file:
+    src: "{{ release_path }}"
+    dest: "{{ app_home }}/current"
+    state: link
+
+- name: Link shared directories
+  file:
+    src: "{{ app_home }}/shared/{{ item }}"
+    dest: "{{ release_path }}/server/{{ item }}"
+    state: link
+  loop:
+    - logs
+    - secrets
+
+- name: Remove old releases
+  shell: |
+    cd {{ app_home }}/releases
+    ls -t | tail -n +{{ keep_releases + 1 }} | xargs -r rm -rf
+  args:
+    executable: "{{ pase_bin }}/bash"
+  when: keep_releases is defined
+
+# Made with Bob

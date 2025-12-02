@@ -1,0 +1,17 @@
+---
+# ============================================================================
+# Encrypted Credentials - Example File
+# ============================================================================
+# Copy this file to vault.yml and encrypt with:
+#   ansible-vault create ansible/inventory/group_vars/vault.yml
+# Or encrypt existing file:
+#   ansible-vault encrypt ansible/inventory/group_vars/vault.yml
+# ============================================================================
+
+# Production credentials
+vault_db2i_user: "PRODUSER"
+vault_db2i_pass: "your-secure-password-here"
+
+# Staging credentials
+vault_db2i_staging_user: "STAGINGUSER"
+vault_db2i_staging_pass: "your-staging-password-here"

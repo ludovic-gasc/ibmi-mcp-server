@@ -1,0 +1,37 @@
+---
+# ============================================================================
+# Staging Environment Variables
+# ============================================================================
+
+deployment_environment: staging
+node_env: development
+
+# MCP Server Configuration
+mcp_transport_type: http
+mcp_log_level: debug
+mcp_session_mode: auto
+mcp_http_port: 3010
+mcp_http_host: "0.0.0.0"
+
+# Authentication (relaxed for staging)
+mcp_auth_mode: none
+ibmi_http_auth_enabled: false
+ibmi_auth_allow_http: true
+
+# IBM i Database Connection (local)
+db2i_host: localhost
+db2i_user: "{{ vault_db2i_staging_user }}"
+db2i_pass: "{{ vault_db2i_staging_pass }}"
+db2i_port: 8076
+db2i_ignore_unauthorized: true
+
+# Tool Configuration
+tools_yaml_path: "{{ app_home }}/current/tools"
+selected_toolsets: ""  # Load all toolsets
+yaml_auto_reload: true
+
+# OpenTelemetry Configuration
+otel_enabled: true
+otel_service_name: "{{ app_name }}-staging"
+
+# Made with Bob

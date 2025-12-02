@@ -1,0 +1,55 @@
+---
+# ============================================================================
+# Common Variables - IBM i PASE Environment
+# ============================================================================
+
+# Application Configuration
+app_name: ibmi-mcp-server
+app_version: "1.9.1"
+app_home: /opt/ibmi-mcp-server
+app_repo: "https://github.com/IBM/ibmi-mcp-server.git"
+
+# IBM i PASE Paths
+pase_root: /QOpenSys/pkgs
+pase_bin: "{{ pase_root }}/bin"
+pase_lib: "{{ pase_root }}/lib"
+
+# Node.js Configuration
+nodejs_package: nodejs20
+npm_bin: "{{ pase_bin }}/npm"
+node_bin: "{{ pase_bin }}/node"
+
+# Service Configuration
+service_name: ibmi-mcp-server
+service_port: 3010
+service_host: "0.0.0.0"
+
+# Build Configuration
+build_timeout: 900
+npm_install_args: "--production=false"
+
+# Logging Configuration
+logs_dir: "{{ app_home }}/logs"
+log_rotation_days: 30
+
+# Backup Configuration
+backup_enabled: true
+backup_dir: /QOpenSys/var/backups/ibmi-mcp-server
+backup_retention_days: 7
+
+# Health Check Configuration
+health_check_enabled: true
+health_check_interval: 30
+health_check_timeout: 10
+health_check_retries: 3
+
+# Mapepire Configuration
+mapepire_port: 8076
+db2i_local: true
+db2i_host: localhost
+
+# Deployment Configuration
+keep_releases: 3
+deploy_strategy: git
+
+# Made with Bob

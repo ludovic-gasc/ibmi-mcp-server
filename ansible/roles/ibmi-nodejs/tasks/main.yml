@@ -1,0 +1,34 @@
+---
+# ============================================================================
+# IBM i Node.js Role - Install Node.js from IBM i OSS
+# ============================================================================
+
+- name: Check if Node.js is already installed
+  command: "{{ pase_bin }}/node --version"
+  register: node_check
+  changed_when: false
+  failed_when: false
+
+- name: Install Node.js from IBM i OSS
+  command: "{{ pase_bin }}/yum install -y {{ nodejs_package }}"
+  when: node_check.rc != 0
+
+- name: Verify Node.js installation
+  command: "{{ pase_bin }}/node --version"
+  register: node_version
+  changed_when: false
+
+- name: Display Node.js version
+  debug:
+    msg: "Node.js version: {{ node_version.stdout }}"
+
+- name: Verify npm installation
+  command: "{{ pase_bin }}/npm --version"
+  register: npm_version
+  changed_when: false
+
+- name: Display npm version
+  debug:
+    msg: "npm version: {{ npm_version.stdout }}"
+
+# Made with Bob

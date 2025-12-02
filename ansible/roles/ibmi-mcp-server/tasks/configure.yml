@@ -1,0 +1,42 @@
+---
+# ============================================================================
+# Configure Application
+# ============================================================================
+
+- name: Create .env file from template
+  template:
+    src: env-ibmi.j2
+    dest: "{{ app_home }}/current/.env"
+    mode: "0600"
+
+- name: Generate RSA keys for authentication
+  block:
+    - name: Check if private key exists
+      stat:
+        path: "{{ app_home }}/shared/secrets/private.pem"
+      register: private_key
+
+    - name: Generate RSA private key
+      command: >
+        {{ pase_bin }}/openssl genpkey -algorithm RSA
+        -out {{ app_home }}/shared/secrets/private.pem
+        -pkeyopt rsa_keygen_bits:2048
+      when: not private_key.stat.exists
+
+    - name: Generate RSA public key
+      command: >
+        {{ pase_bin }}/openssl rsa -pubout
+        -in {{ app_home }}/shared/secrets/private.pem
+        -out {{ app_home }}/shared/secrets/public.pem
+      when: not private_key.stat.exists
+
+    - name: Set key permissions
+      file:
+        path: "{{ item }}"
+        mode: "0600"
+      loop:
+        - "{{ app_home }}/shared/secrets/private.pem"
+        - "{{ app_home }}/shared/secrets/public.pem"
+  when: mcp_auth_mode == "ibmi"
+
+# Made with Bob

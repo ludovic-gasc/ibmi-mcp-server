@@ -1,0 +1,46 @@
+---
+# ============================================================================
+# IBM i Mapepire Role - Ensure Mapepire is installed and running
+# ============================================================================
+
+- name: Check if Mapepire is installed
+  command: "{{ pase_bin }}/yum list installed mapepire-server"
+  register: mapepire_check
+  changed_when: false
+  failed_when: false
+
+- name: Install Mapepire server
+  command: "{{ pase_bin }}/yum install -y mapepire-server"
+  when: mapepire_check.rc != 0
+
+- name: Check if Service Commander is installed
+  command: "{{ pase_bin }}/yum list installed service-commander"
+  register: sc_check
+  changed_when: false
+  failed_when: false
+
+- name: Install Service Commander
+  command: "{{ pase_bin }}/yum install -y service-commander"
+  when: sc_check.rc != 0
+
+- name: Check Mapepire service status
+  command: "{{ pase_bin }}/sc status mapepire"
+  register: mapepire_status
+  changed_when: false
+  failed_when: false
+
+- name: Start Mapepire service
+  command: "{{ pase_bin }}/sc start mapepire"
+  when: "'running' not in mapepire_status.stdout"
+
+- name: Verify Mapepire is running
+  command: "{{ pase_bin }}/sc status mapepire"
+  register: mapepire_verify
+  changed_when: false
+  failed_when: "'running' not in mapepire_verify.stdout"
+
+- name: Display Mapepire status
+  debug:
+    msg: "Mapepire service is running on port {{ mapepire_port }}"
+
+# Made with Bob

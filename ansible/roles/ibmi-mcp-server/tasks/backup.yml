@@ -1,0 +1,31 @@
+---
+# ============================================================================
+# Backup Configuration and Data
+# ============================================================================
+
+- name: Create backup directory
+  file:
+    path: "{{ backup_dir }}/{{ ansible_date_time.date }}"
+    state: directory
+    mode: "0750"
+
+- name: Backup .env file
+  copy:
+    src: "{{ app_home }}/current/.env"
+    dest: "{{ backup_dir }}/{{ ansible_date_time.date }}/.env"
+    remote_src: yes
+    mode: "0600"
+
+- name: Backup secrets
+  synchronize:
+    src: "{{ app_home }}/shared/secrets/"
+    dest: "{{ backup_dir }}/{{ ansible_date_time.date }}/secrets/"
+  delegate_to: "{{ inventory_hostname }}"
+
+- name: Remove old backups
+  shell: |
+    find {{ backup_dir }} -type d -mtime +{{ backup_retention_days }} -exec rm -rf {} +
+  args:
+    executable: "{{ pase_bin }}/bash"
+
+# Made with Bob

@@ -1,0 +1,62 @@
+---
+# ============================================================================
+# IBM i Prerequisites - System Preparation
+# ============================================================================
+
+- name: Verify IBM i Open Source is installed
+  command: "{{ pase_bin }}/yum --version"
+  register: yum_check
+  changed_when: false
+  failed_when: yum_check.rc != 0
+
+- name: Update yum package cache
+  command: "{{ pase_bin }}/yum makecache"
+  changed_when: false
+
+- name: Install required PASE packages
+  command: "{{ pase_bin }}/yum install -y {{ item }}"
+  loop:
+    - git
+    - curl
+    - wget
+    - bash
+    - coreutils-gnu
+    - findutils
+    - grep
+    - sed
+    - tar
+    - gzip
+    - openssl
+    - ca-certificates-mozilla
+    - service-commander
+  register: package_install
+  changed_when: "'Nothing to do' not in package_install.stdout"
+
+- name: Create application directories in IFS
+  file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ app_home }}"
+    - "{{ app_home }}/releases"
+    - "{{ app_home }}/shared"
+    - "{{ app_home }}/shared/logs"
+    - "{{ app_home }}/shared/secrets"
+    - "{{ logs_dir }}"
+    - "{{ backup_dir }}"
+    - /QOpenSys/etc/ibmi-mcp-server
+
+- name: Configure PATH for user
+  lineinfile:
+    path: "~/.profile"
+    line: "export PATH={{ pase_bin }}:$PATH"
+    create: yes
+
+- name: Configure NODE_PATH
+  lineinfile:
+    path: "~/.profile"
+    line: "export NODE_PATH={{ pase_lib }}/node_modules"
+    create: yes
+
+# Made with Bob

@@ -1,0 +1,49 @@
+---
+# ============================================================================
+# Build Application on IBM i
+# ============================================================================
+
+- name: Clean npm cache
+  command: "{{ npm_bin }} cache clean --force"
+  args:
+    chdir: "{{ app_home }}/current/server"
+  environment:
+    PATH: "{{ pase_bin }}:{{ ansible_env.PATH }}"
+  ignore_errors: yes
+
+- name: Install npm dependencies
+  command: "{{ npm_bin }} install {{ npm_install_args }}"
+  args:
+    chdir: "{{ app_home }}/current/server"
+  environment:
+    PATH: "{{ pase_bin }}:{{ ansible_env.PATH }}"
+    NODE_ENV: "{{ node_env }}"
+  async: "{{ build_timeout }}"
+  poll: 10
+
+- name: Build TypeScript application
+  command: "{{ npm_bin }} run build"
+  args:
+    chdir: "{{ app_home }}/current/server"
+  environment:
+    PATH: "{{ pase_bin }}:{{ ansible_env.PATH }}"
+    NODE_ENV: "{{ node_env }}"
+  async: "{{ build_timeout }}"
+  poll: 10
+
+- name: Verify build output
+  stat:
+    path: "{{ app_home }}/current/server/dist/index.js"
+  register: build_output
+
+- name: Fail if build output not found
+  fail:
+    msg: "Build failed - dist/index.js not found"
+  when: not build_output.stat.exists
+
+- name: Set executable permissions
+  file:
+    path: "{{ app_home }}/current/server/dist/index.js"
+    mode: "0755"
+
+# Made with Bob

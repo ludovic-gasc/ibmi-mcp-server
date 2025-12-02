@@ -1,0 +1,28 @@
+{
+  "name": "{{ service_name }}",
+  "description": "IBM i MCP Server - Model Context Protocol server for IBM i",
+  "version": "{{ app_version }}",
+  "author": "IBM",
+  "working_directory": "{{ app_home }}/current/server",
+  "startup": {
+    "command": "{{ node_bin }}",
+    "args": ["dist/index.js"],
+    "environment": {
+      "PATH": "{{ pase_bin }}:$PATH",
+      "NODE_ENV": "{{ node_env }}",
+      "NODE_PATH": "{{ pase_lib }}/node_modules"
+    }
+  },
+  "shutdown": {
+    "method": "soft",
+    "timeout_seconds": 30
+  },
+  "logging": {
+    "stdout": "{{ logs_dir }}/stdout.log",
+    "stderr": "{{ logs_dir }}/stderr.log"
+  },
+  "autostart": true,
+  "restart_on_failure": true,
+  "max_restarts": 5,
+  "restart_delay_seconds": 10
+}

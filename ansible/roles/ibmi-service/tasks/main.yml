@@ -1,0 +1,42 @@
+---
+# ============================================================================
+# Service Commander Setup
+# ============================================================================
+
+- name: Create Service Commander configuration directory
+  file:
+    path: /QOpenSys/etc/ibmi-mcp-server
+    state: directory
+    mode: "0755"
+
+- name: Create Service Commander configuration
+  template:
+    src: service-config.j2
+    dest: "/QOpenSys/etc/ibmi-mcp-server/service.json"
+    mode: "0644"
+
+- name: Stop existing service if running
+  command: "{{ pase_bin }}/sc stop {{ service_name }}"
+  ignore_errors: yes
+
+- name: Register service with Service Commander
+  command: "{{ pase_bin }}/sc register {{ service_name }} /QOpenSys/etc/ibmi-mcp-server/service.json"
+  ignore_errors: yes
+
+- name: Enable service autostart
+  command: "{{ pase_bin }}/sc enable {{ service_name }}"
+
+- name: Start service
+  command: "{{ pase_bin }}/sc start {{ service_name }}"
+
+- name: Wait for service to be ready
+  pause:
+    seconds: 10
+
+- name: Verify service is running
+  command: "{{ pase_bin }}/sc status {{ service_name }}"
+  register: service_status
+  changed_when: false
+  failed_when: "'running' not in service_status.stdout"
+
+# Made with Bob

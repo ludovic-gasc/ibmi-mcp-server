@@ -1,0 +1,19 @@
+# Ansible specific
+*.retry
+.vault_pass
+vault_pass.txt
+
+# Encrypted credentials (keep .example files)
+inventory/group_vars/vault.yml
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.swp
+*~
+
+# OS specific
+.DS_Store
+Thumbs.db

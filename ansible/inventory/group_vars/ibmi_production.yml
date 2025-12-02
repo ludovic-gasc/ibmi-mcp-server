@@ -1,0 +1,38 @@
+---
+# ============================================================================
+# Production Environment Variables
+# ============================================================================
+
+deployment_environment: production
+node_env: production
+
+# MCP Server Configuration
+mcp_transport_type: http
+mcp_log_level: warn
+mcp_session_mode: auto
+mcp_http_port: 3010
+mcp_http_host: "0.0.0.0"
+
+# Authentication (use vault for credentials)
+mcp_auth_mode: ibmi
+ibmi_http_auth_enabled: true
+ibmi_auth_allow_http: false
+ibmi_auth_token_expiry_seconds: 3600
+
+# IBM i Database Connection (local)
+db2i_host: localhost
+db2i_user: "{{ vault_db2i_user }}"
+db2i_pass: "{{ vault_db2i_pass }}"
+db2i_port: 8076
+db2i_ignore_unauthorized: false
+
+# Tool Configuration
+tools_yaml_path: "{{ app_home }}/current/tools"
+selected_toolsets: "performance,sys-admin"
+yaml_auto_reload: false
+
+# OpenTelemetry Configuration
+otel_enabled: true
+otel_service_name: "{{ app_name }}-production"
+
+# Made with Bob
